@@ -1,0 +1,88 @@
+/*
+ * This FIT configuration is used for development on the RB3 Gen 2. A
+ * U-Boot image is flashed to the TZ partition, it starts in EL3 and allows
+ * for the FIT image to be booted with "fastboot boot".
+ */
+
+/dts-v1/;
+
+/ {
+	description = "Configuration to boot TF-A, OP-TEE and U-Boot on RB3 Gen 2";
+	#address-cells = <1>;
+
+	images {
+		tfa {
+			description = "TF-A";
+			data = /incbin/("tfa/build/sc7280/debug/bl31.bin");
+			type = "kernel";
+			arch = "arm";
+			os = "arm-trusted-firmware";
+			compression = "none";
+			load = <0x1c00e000>;
+			entry = <0x1c00e000>;
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		optee {
+			description = "OP-TEE";
+			data = /incbin/("optee_os/out/arm-plat-qcom/core/tee-raw.bin");
+			type = "tee";
+			arch = "arm";
+			os = "tee";
+			compression = "none";
+			load = <0x1c120000>;
+			entry = <0x1c120000>;
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		/*
+		 * This image clobbers the U-Boot image loaded from the
+		 * uefi partition, it can be excluded to run that one instead
+		 */
+		uboot {
+			description = "U-Boot itself";
+			data = /incbin/("u-boot/.output/u-boot-dtb.bin");
+			// data = /incbin/("/home/cas/git/hvisor/target/aarch64-unknown-none/debug/hvisor.bin");
+			type = "kernel";
+			arch = "arm";
+			os = "u-boot";
+			compression = "none";
+			load = <0x9fc00000>;
+			entry = <0x9fc00000>;
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		// esp {
+		// 	description = "ESP image";
+		// 	data = /incbin/("build/esp.img");
+		// 	type = "kernel";
+		// 	arch = "arm";
+		// 	os = "efi";
+		// 	compression = "none";
+		// 	hash-1 {
+		// 		algo = "sha256";
+		// 	};
+		// };
+	};
+
+	configurations {
+		default = "load-tfa";
+
+		load-tfa {
+			description = "Boot the thing";
+			kernel = "tfa";
+			loadables = "uboot", "optee";
+		};
+
+		// mount-esp {
+		// 	description = "Mount ESP image";
+		// 	kernel = "esp";
+		// };
+	};
+};

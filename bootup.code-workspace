@@ -1,0 +1,54 @@
+{
+	"folders": [
+		{
+			"path": "u-boot"
+		},
+		{
+			"path": "tfa"
+		},
+		{
+			"path": "optee_os"
+		},
+		{
+			"path": "hvisor"
+		},
+		{
+			"path": "optee_test"
+		},
+		{
+			"path": "linux"
+		}
+	],
+	"settings": {
+		"terminal.integrated.cwd": "${workspaceFolder}/..",
+		"python.autoComplete.extraPaths": [
+			"${workspaceFolder}/pmb",
+			"${workspaceFolder}/sources/poky/bitbake/lib",
+			"${workspaceFolder}/sources/poky/meta/lib"
+		],
+		"python.analysis.extraPaths": [
+			"${workspaceFolder}/pmb",
+			"${workspaceFolder}/sources/poky/bitbake/lib",
+			"${workspaceFolder}/sources/poky/meta/lib"
+		],
+		"files.associations": {
+			"*.qmi": "rust",
+			"*.hal": "cpp",
+			"*.Rmd": "markdown",
+			"*.scons": "python",
+			"MAINTAINERS": "plaintext",
+			"*.avsc": "json",
+			"deviceinfo": "shellscript",
+			"*.S": "platformio-debug.asm",
+			"*.env": "shellscript",
+			"*.lib": "makefile",
+			"*.its": "dts",
+			"qcom_defconfig": "makefile",
+			"qcm6490_defconfig": "makefile",
+			"*.pre-upgrade": "shellscript",
+			"*.post-upgrade": "shellscript",
+			"*.conf": "bitbake",
+			"*.inc": "bitbake"
+		}
+	}
+}

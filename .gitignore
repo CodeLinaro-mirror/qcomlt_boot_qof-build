@@ -1,0 +1,14 @@
+/build/
+/tfa/
+/u-boot
+/optee_os
+/linux
+/qc_blobs
+/sig-tools
+/hvisor
+*.a
+*.itb
+*.mbn
+*.elf
+
+
