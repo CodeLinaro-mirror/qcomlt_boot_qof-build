@@ -1,4 +1,4 @@
-# Upstream boot on RB3 Gen 2
+# Open firmware for the RB3 Gen 2
 
 This repository contains all the necessary pieces to build and boot TF-A,
 OP-TEE, and U-Boot on the RB3 Gen 2.
