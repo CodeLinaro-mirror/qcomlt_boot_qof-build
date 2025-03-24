@@ -34,6 +34,13 @@ The following dependencies must be installed and available in your path:
 * ... Other build tools for U-Boot/TF-A/OP-TEE
   * pyelftools (python3-pyelftoolsust)
 
+#### Kernel
+
+A Linux kernel fork with necessary patches for RB3 Gen 2 can be found at:
+<https://git.codelinaro.org/caleb_connolly/kernel/-/commits/caleb/rb3gen2-tfa-optee/>.
+This branch contains the minimal DTS changes to boot properly and bring up the
+WPSS.
+
 ### Files
 
 The following files must be provided and placed in the same directory as this README:
