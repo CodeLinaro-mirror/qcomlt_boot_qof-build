@@ -55,9 +55,11 @@ prep:
 # CROSS_COMPILE is set from .env
 _tfa prefix="": (_ensure "./libqtisec.a" "qtiseclib" "The qc_blobs version is out of date! This must be obtained manually")
 	#!/bin/sh -x
+	# TF-A build system is broken and doesn't do incremental builds properly so be safe
+	rm -rf tfa/build
 	{{prefix}} make -C tfa -j{{JOBS}} CROSS_COMPILE=$CROSS_COMPILE PLAT=sc7280 \
 		QTISECLIB_PATH=$PWD/libqtisec.a ENABLE_BACKTRACE=1 \
-		LOG_LEVEL=50 QTI_RUNTIME_UART=1 QTI_BL31_IN_PIMEM=1 DEBUG=1 SPD=opteed
+		LOG_LEVEL=0 QTI_RUNTIME_UART=1 QTI_XPU_BYPASS=1 QTI_BL31_IN_PIMEM=1 DEBUG=1 SPD=opteed
 	# QTI_XPU_BYPASS=1 
 
 [group('build')]
