@@ -6,6 +6,7 @@
 /qc_blobs
 /sig-tools
 /hvisor
+demo/
 *.a
 *.itb
 *.mbn
