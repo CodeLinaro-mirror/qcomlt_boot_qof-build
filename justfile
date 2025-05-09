@@ -25,6 +25,7 @@ _clone repo target args="":
 		git clone {{repo}} {{target}} {{args}}; \
 	fi
 
+# Clone TF-A, OP-TEE, and U-Boot
 [group('utils')]
 clone: \
 	(_clone "https://git.codelinaro.org/linaro/qcomlt/boot/tfa.git" "tfa" "-b caleb/bringup") \
@@ -32,13 +33,15 @@ clone: \
 	(_clone "https://github.com/coreboot/qc_blobs" "qc_blobs") \
 	(_clone "https://git.codelinaro.org/linaro/qcomlt/u-boot.git" "u-boot" "-b casey/tfa")
 
+# Update source code branches and this repo
+[group('utils')]
 pull:
 	git pull --rebase --autostash
 	git -C tfa pull --rebase --autostash
 	git -C optee_os pull --rebase --autostash
 	git -C u-boot pull --rebase --autostash
 
-[group('utils')]
+[private]
 sig-tools: (_clone "https://git.codelinaro.org/linaro/qcomlt/boot/sig-tools-temp" "sig-tools" "-b caleb/tf-a")
 	#!/bin/bash -e
 	if [ -f "{{mbn_sign}}" ]; then
@@ -59,9 +62,10 @@ _tfa prefix="": (_ensure "./libqtisec.a" "qtiseclib" "The qc_blobs version is ou
 	rm -rf tfa/build
 	{{prefix}} make -C tfa -j{{JOBS}} CROSS_COMPILE=$CROSS_COMPILE PLAT=sc7280 \
 		QTISECLIB_PATH=$PWD/libqtisec.a ENABLE_BACKTRACE=1 \
-		LOG_LEVEL=0 QTI_RUNTIME_UART=1 QTI_XPU_BYPASS=1 QTI_BL31_IN_PIMEM=1 DEBUG=1 SPD=opteed
+		LOG_LEVEL=40 QTI_RUNTIME_UART=1 QTI_XPU_BYPASS=1 QTI_BL31_IN_PIMEM=1 DEBUG=1 SPD=opteed
 	# QTI_XPU_BYPASS=1 
 
+# Build TF-A
 [group('build')]
 tfa: _tfa
 
@@ -86,7 +90,7 @@ tfa-standalone: sig-tools tfa
 
 # Build U-Boot
 [group('build')]
-u-boot type="second": prep sig-tools
+u-boot: prep sig-tools
 	#!/bin/bash -e
 	if ! [ -d u-boot/.output ] || [ -f build/u-boot.build ]; then
 		echo "Building U-Boot"
@@ -109,7 +113,7 @@ u-boot type="second": prep sig-tools
 # which isn't public yet.
 # missing deps for flash: sig-tools (u-boot "first")
 
-# Flash the TZ partition with the U-Boot image
+# Flash XBL, TZ and UEFI partitions
 [group('run')]
 flash: (_ensure "./xbl.elf" "XBL image") (_ensure "./prog_firehose_ddr.elf" "Firehose loader")
 	@echo "Please put your board in EDL mode"
@@ -123,7 +127,7 @@ flash: (_ensure "./xbl.elf" "XBL image") (_ensure "./prog_firehose_ddr.elf" "Fir
 	@echo
 	@echo "==> Done, board should boot to U-Boot fastboot mode, attach a cable to the secondary micro-USB port"
 
-# Build a FIT iamge with everything for chain-booting
+# Build everything and prepare images for flashing
 [group('build')]
 build: prep tfa optee u-boot tz
 	@echo
@@ -133,13 +137,7 @@ build: prep tfa optee u-boot tz
 	@echo
 	@echo "Flash them from EDL mode with {{just}} flash"
 
-# We rely on a BIG hack to be able to "fastboot boot" a FIT image. Since the fastboot command normally
-# wraps anything you feed it in an Android boot image header. The board is hardcoded to boot immediately
-# after we stage the image.
-[group('run')]
-boot: (_ensure "./rb3gen2-tfa.itb" "FIT image" "Did you run 'just build' first?")
-	fastboot stage rb3gen2-tfa.itb
-
+# Boot the FIT image via CDBA
 [group('run')]
 cdba:
 	cdba -h {{cdba_host}} -b {{cdba_board}} -t 99999 ./{{fit}}.itb
@@ -169,6 +167,7 @@ clangd repo:
 	  CompilationDatabase: {{repo}}/compile_commands.json
 	EOF
 
+# Generate .clangd config files for the vscode clangd extension
 [group('utils')]
 clangd-config: (exclude ".clangd" "tfa") (exclude "compile_commands.json" "tfa") \
 		(exclude ".clangd" "optee_os") (exclude ".clangd" "u-boot") \
@@ -181,7 +180,3 @@ tfa-compdb: clangd-config (_tfa "bear --append --")
 
 [private]
 default:
-
-# A silly recipe that does nothing but looks pretty
-[group('utils')]
-and:

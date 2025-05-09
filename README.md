@@ -5,16 +5,10 @@ OP-TEE, and U-Boot on the RB3 Gen 2.
 
 ## Current boot flow
 
-Currently this is aimed at developers, for ease of testing the expected boot
-flow is as follows:
-
-There is a "first stage" U-Boot flashed to the tz partition, it runs in EL3 and
-exposes a fastboot interface over the micro-usb port on the RB3 Gen 2.
-
-TF-A, OP-TEE, a second-stage U-Boot, the Linux kernel and ramdisk are all
-stuffed into a FIT image which this first stage U-Boot receives via `fastboot
-boot`, it then triggers the normal boot flow of TF-A -> OP-TEE -> U-Boot ->
-Linux.
+TF-A, OP-TEE and U-Boot are provided as "drop-in" replacements for Qualcomms
+trustzone and bootloader with the goal of minimising changes required in the
+Linux kernel, particularly to avoid a different devicetree based on if the board
+is using TF-A or QTEE.
 
 ## Building
 
@@ -25,14 +19,14 @@ This project uses a `just` for building, see the build recipes in the
 
 The following dependencies must be installed and available in your path:
 
-* just
-* cargo / rust
-* [EDL tool](https://github.com/bkerler/edl) (to flash xbl and tz)
-* git
-* aarch64-linux-gnu-gcc and binutils
-* U-Boot tools (mkimage) - *optional: see below*
-* ... Other build tools for U-Boot/TF-A/OP-TEE
-  * pyelftools (python3-pyelftoolsust)
+- just
+- cargo / rust
+- [EDL tool](https://github.com/bkerler/edl) (to flash xbl and tz)
+- git
+- aarch64-linux-gnu-gcc and binutils
+- U-Boot tools (mkimage) - *optional: see below*
+- ... Other build tools for U-Boot/TF-A/OP-TEE
+  - pyelftools (python3-pyelftoolsust)
 
 #### Kernel
 
@@ -43,14 +37,11 @@ WPSS.
 
 ### Files
 
-The following files must be provided and placed in the same directory as this README:
+The following files must be provided and placed in the same directory as this
+README:
 
-* `prog_firehose_ddr.elf` loader for RB3 Gen 2 (from QCM6490_bootbinaries)
-* `xbl.elf` with the weakened XBL_SEC which disables image authentication
-
-A pre-built version of U-Boot is provided (`u-boot.tz.mbn`) which is flashed to
-the tz partition. This is built from the `caleb/tf-a` branch, however the tools
-to sign the image are not publicly available yet.
+- `prog_firehose_ddr.elf` loader for RB3 Gen 2 (from QCM6490_bootbinaries)
+- `xbl.elf` with the weakened XBL_SEC which disables image authentication
 
 ### Build steps
 
@@ -136,19 +127,22 @@ window, press F1 (or ctrl+shift+P) and search `Open workspace from file`, then
 browse to the `bootup.code-workspace` file in this repository and open it.
 
 Clangd support is included, although it depends on `bear` for TF-A since it
-doesn't have a way to generate a `compile_commands.json` file by itself. You can generate it as follows (note that this will fully rebuild TF-A):
+doesn't have a way to generate a `compile_commands.json` file by itself. You can
+generate it as follows (note that this will fully rebuild TF-A):
 
 ```sh
 just tfa-compdb
 ```
 
-To set the workspace up so that clangd uses the correct `compile_command.json` for each project you can run:
+To set the workspace up so that clangd uses the correct `compile_command.json`
+for each project you can run:
 
 ```sh
 just clangd-config
 ```
 
-Then restart clangd (F1 and search "clangd restart") and you should be good to go.
+Then restart clangd (F1 and search "clangd restart") and you should be good to
+go.
 
 Note that this step only needs to be done once!
 

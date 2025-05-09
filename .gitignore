@@ -2,6 +2,7 @@
 /tfa/
 /u-boot
 /optee_os
+/optee_test
 /linux
 /qc_blobs
 /sig-tools

@@ -10,14 +10,8 @@
 			"path": "optee_os"
 		},
 		{
-			"path": "hvisor"
-		},
-		{
 			"path": "optee_test"
 		},
-		{
-			"path": "linux"
-		}
 	],
 	"settings": {
 		"terminal.integrated.cwd": "${workspaceFolder}/..",
