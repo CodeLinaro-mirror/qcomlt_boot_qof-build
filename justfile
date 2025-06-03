@@ -72,7 +72,7 @@ tfa: _tfa
 # Build OP-TEE
 [group('build')]
 optee:
-	make -C optee_os -j{{JOBS}} PLATFORM=qcom-sc7280
+	make -C optee_os -j{{JOBS}} PLATFORM=qcom-sc7280 CROSS_COMPILE64=$CROSS_COMPILE
 	@cd optee_os && ./scripts/gen_compile_commands.py out .
 
 # Combine TF-A and OP-TEE
